@@ -24,6 +24,8 @@ log = logging.getLogger("resolveai.llm")
 
 # USD per 1M tokens (input, output). Thinking tokens are billed as output.
 PRICING = {
+    "gemini-3.5-flash": (0.30, 2.50),
+    "gemini-3.5-flash-lite": (0.10, 0.40),
     "gemini-2.5-pro": (1.25, 10.0),
     "gemini-2.5-flash": (0.30, 2.50),
     "gemini-2.5-flash-lite": (0.10, 0.40),

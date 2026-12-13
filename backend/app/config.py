@@ -28,9 +28,9 @@ class Settings(BaseSettings):
     # --- LLM ---
     llm_provider: str = "gemini"  # gemini | scripted (tests only)
     gemini_api_key: str = ""
-    llm_model: str = "gemini-2.5-flash"          # reasoning / agent loop
-    llm_fast_model: str = "gemini-2.5-flash-lite"  # cheap tasks: summaries, judge, user-sim
-    llm_fallback_model: str = "gemini-2.5-flash-lite"
+    llm_model: str = "gemini-3.5-flash"          # reasoning / agent loop
+    llm_fast_model: str = "gemini-3.5-flash-lite"  # cheap tasks: summaries, judge, user-sim
+    llm_fallback_model: str = "gemini-3.5-flash-lite"
     llm_timeout_seconds: float = 60.0
     llm_max_retries: int = 3
     llm_temperature: float = 0.2
