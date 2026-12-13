@@ -60,10 +60,15 @@ class Settings(BaseSettings):
 
     # --- web ---
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    allowed_origin_regex: str = r"https://.*\.vercel\.app"
 
     @property
     def origins(self) -> list[str]:
-        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+        return [
+            o.strip().strip('"').strip("'").rstrip("/")
+            for o in self.allowed_origins.split(",")
+            if o.strip()
+        ]
 
     @property
     def llm_configured(self) -> bool:
