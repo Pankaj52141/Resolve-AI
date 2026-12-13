@@ -31,4 +31,5 @@ ResolveAI is an AI-native platform that takes ambiguous business, operations, an
 - [Decision Log](docs/DECISION_LOG.md)
 - [Known Limitations](docs/LIMITATIONS.md)
 - [Setup, Deploy & Video Script](docs/SETUP_AND_DEPLOY.md)
+- [Narrated Demo Walkthrough (1080p MP4)](demo_walkthrough_final.mp4) & [Voiceover Script](docs/DEMO_VOICEOVER_SCRIPT.md)
 - [CollectPro Sandbox Answer Key](backend/sandbox/README.md)

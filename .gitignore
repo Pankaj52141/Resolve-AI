@@ -13,8 +13,10 @@ node_modules/
 frontend/dist/
 frontend/.env
 
-# OS / IDE
+# OS / IDE / Media
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+demo_walkthrough.mp4
+image.png
