@@ -26,6 +26,9 @@ export function App() {
   const [emailInput, setEmailInput] = useState("priya@collectpro.io");
   const [pwInput, setPwInput] = useState("demo123");
   const [authError, setAuthError] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authSlow, setAuthSlow] = useState(false);
+  const [bootLoading, setBootLoading] = useState(true);
   const [bannerError, setBannerError] = useState("");
   const [llmConfigured, setLlmConfigured] = useState(false);
 
@@ -53,6 +56,7 @@ export function App() {
   const [showNotifs, setShowNotifs] = useState(false);
 
   const loadBootstrap = useCallback(async () => {
+    setBootLoading(true);
     try {
       const [h, du] = await Promise.all([api.health(), api.demoUsers()]);
       setLlmConfigured(Boolean(h.llm_configured));
@@ -65,6 +69,8 @@ export function App() {
     } catch {
       setToken(null);
       setUser(null);
+    } finally {
+      setBootLoading(false);
     }
   }, []);
 
@@ -128,6 +134,9 @@ export function App() {
 
   const handleLogin = async (email: string, password: string) => {
     setAuthError("");
+    setAuthLoading(true);
+    setAuthSlow(false);
+    const slowTimer = window.setTimeout(() => setAuthSlow(true), 3500);
     try {
       const res = await api.login(email, password);
       setToken(res.token);
@@ -136,6 +145,10 @@ export function App() {
       setCaseDetail(null);
     } catch (err: any) {
       setAuthError(err.message || "Sign-in failed");
+    } finally {
+      window.clearTimeout(slowTimer);
+      setAuthLoading(false);
+      setAuthSlow(false);
     }
   };
 
@@ -159,6 +172,24 @@ export function App() {
             Autonomous Product &amp; Engineering Agent Platform
           </div>
           {authError && <div className="alert alert-danger" style={{ marginBottom: 12 }}>{authError}</div>}
+          {authLoading && (
+            <div
+              className="alert alert-info"
+              role="status"
+              aria-live="polite"
+              style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 10 }}
+            >
+              <span className="spinner" />
+              <div>
+                <div style={{ fontWeight: 600 }}>Signing in &amp; connecting to server...</div>
+                {authSlow && (
+                  <div style={{ fontSize: 12, marginTop: 2 }}>
+                    Server is waking up from idle (free tier cold start can take ~30–50s). Please wait...
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -166,12 +197,54 @@ export function App() {
             }}
             style={{ display: "flex", flexDirection: "column", gap: 10 }}
           >
-            <input className="input" type="email" required value={emailInput} onChange={(e) => setEmailInput(e.target.value)} placeholder="Email" />
-            <input className="input" type="password" required value={pwInput} onChange={(e) => setPwInput(e.target.value)} placeholder="Password" />
-            <button type="submit" className="btn btn-primary" style={{ justifyContent: "center" }}>
-              Sign In
+            <input
+              className="input"
+              type="email"
+              required
+              disabled={authLoading}
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
+              placeholder="Email"
+            />
+            <input
+              className="input"
+              type="password"
+              required
+              disabled={authLoading}
+              value={pwInput}
+              onChange={(e) => setPwInput(e.target.value)}
+              placeholder="Password"
+            />
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={authLoading}
+              style={{ justifyContent: "center" }}
+            >
+              {authLoading ? (
+                <>
+                  <span className="spinner spinner-light" /> Signing in...
+                </>
+              ) : (
+                "Sign In"
+              )}
             </button>
           </form>
+
+          {bootLoading && demoUsers.length === 0 && !authLoading && (
+            <div
+              style={{
+                marginTop: 16,
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: 12,
+                color: "var(--text-soft)",
+              }}
+            >
+              <span className="spinner" /> Connecting to server &amp; loading demo accounts...
+            </div>
+          )}
 
           {demoUsers.length > 0 && (
             <div style={{ marginTop: 18, borderTop: "1px solid var(--border)", paddingTop: 14 }}>
@@ -183,6 +256,7 @@ export function App() {
                   <button
                     key={du.id}
                     className="btn btn-sm"
+                    disabled={authLoading}
                     onClick={() => handleLogin(du.email, demoPassword)}
                   >
                     {du.name} ({du.role})
@@ -220,6 +294,11 @@ export function App() {
             <span className={`badge ${llmConfigured ? "badge-success" : "badge-warn"}`}>
               {llmConfigured ? "Gemini Connected" : "GEMINI_API_KEY Not Set (Deterministic/Eval Ready)"}
             </span>
+            {authLoading && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--primary)" }}>
+                <span className="spinner" /> Switching persona...
+              </span>
+            )}
           </div>
           <div style={{ fontSize: 12, color: "var(--text-soft)" }}>
             Role: <strong>{user.role}</strong> • Sandbox: CollectPro v2.7.1

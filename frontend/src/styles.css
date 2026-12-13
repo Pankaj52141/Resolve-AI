@@ -413,3 +413,25 @@ button, input, textarea, select {
 .alert-danger { background: var(--danger-soft); border-color: #fecaca; color: #991b1b; }
 .alert-info { background: var(--primary-soft); border-color: #c7d2fe; color: #3730a3; }
 .alert-success { background: var(--success-soft); border-color: #a7f3d0; color: #065f46; }
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(79, 70, 229, 0.25);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+.spinner-light {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+}
